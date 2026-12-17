@@ -1,0 +1,19 @@
+# One-click cloud deploy of the API on Render (https://render.com): New → Blueprint → this repo.
+# The SQLite file lives on a persistent disk; JWT_SECRET is generated for you.
+services:
+  - type: web
+    name: study-planner-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+    disk:
+      name: data
+      mountPath: /app/server/data
+      sizeGB: 1
