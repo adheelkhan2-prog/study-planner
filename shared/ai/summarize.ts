@@ -2,7 +2,7 @@
 // and flashcards generated from "Term: definition" lines and definition sentences.
 
 const STOP = new Set(
-  'a an the and or but if then else of to in on at by for with from as is are was were be been being it its this that these those there their they them we you your i me my our he she his her not no yes do does did so such than too very can could should would will just also into over under about after before between through during each other some any all most more many much one two three which who whom what when where why how'.split(' '),
+  'a an the find finds use used uses using make makes made get gets try tries seeing see like and or but if then else of to in on at by for with from as is are was were be been being it its this that these those there their they them we you your i me my our he she his her not no yes do does did so such than too very can could should would will just also into over under about after before between through during each other some any all most more many much one two three which who whom what when where why how'.split(' '),
 );
 
 export const words = (s: string) => (s.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? []).filter((w) => w.length > 2 && !STOP.has(w));

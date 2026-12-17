@@ -4,6 +4,7 @@ import { addDays, todayKey, weekdayOf } from './dates';
 import { uuid } from './id';
 import type { Assessment, ClassSlot, Data, Exam, Note, PlanBlock, StudySession, Subject, Task } from './types';
 import { DEFAULT_PREFS } from './types';
+import { generateSchedule } from './ai/scheduler';
 
 export function sampleData(now: Date = new Date()): Data {
   const today = todayKey(now);
@@ -147,4 +148,10 @@ Sprint review: inspect the increment with stakeholders. Retrospective: improve h
 
   const plannedBlocks: PlanBlock[] = [];
   return { subjects, classes, tasks, exams, notes, sessions, assessments, plan: plannedBlocks, prefs: { ...DEFAULT_PREFS, displayName: 'Thandi', institution: 'Durban University of Technology', weeklyGoalHours: 14, updatedAt: t } };
+}
+
+/** The example semester plus a week of AI-planned study blocks (used by the demo and "Try example"). */
+export function exampleSemester(now: Date = new Date()): Data {
+  const data = sampleData(now);
+  return { ...data, plan: generateSchedule(data, { from: todayKey(now), days: 7, now }).blocks };
 }

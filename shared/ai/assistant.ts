@@ -27,6 +27,15 @@ const TECHNIQUES = [
 
 export function assistantReply(message: string, data: Data, now: Date = new Date()): AssistantReply {
   const today = todayKey(now);
+  // "tomorrow", "Friday", "in 9 days": lower-case only the words that start a sentence otherwise.
+  const relLow = (k: string) => {
+    const r = relDay(k, today);
+    return /^(Today|Tomorrow|Yesterday)$/.test(r) ? r.toLowerCase() : r;
+  };
+  const inDays = (k: string) => {
+    const n = daysBetween(today, k);
+    return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+  };
   const { intent } = classifyIntent(message);
   const subj = (id: string | null) => data.subjects.find((s) => s.id === id)?.name;
   const open = data.tasks.filter((t) => !t.done);
@@ -39,7 +48,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
       const next = data.exams.filter((e) => e.score == null && e.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
       return reply(
         `Hi${name}! ${dueToday ? `You have ${dueToday} task${dueToday > 1 ? 's' : ''} due today.` : 'Nothing is due today.'}` +
-          (next ? ` Your next exam is ${next.title}, ${relDay(next.date, today).toLowerCase()}.` : ''),
+          (next ? ` Your next exam is ${next.title}, ${relLow(next.date)}.` : ''),
         ['What should I study now?', "What's due this week?", 'How am I doing?'],
       );
     }
@@ -63,7 +72,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
     case 'overdue': {
       const late = open.filter((t) => t.due && t.due < today).sort((a, b) => (a.due! < b.due! ? -1 : 1));
       if (!late.length) return reply('Nothing is overdue. Nice work!', ["What's due this week?"]);
-      return reply(`${late.length} overdue:\n` + late.slice(0, 8).map((t) => `• ${t.title}${subj(t.subjectId) ? ` (${subj(t.subjectId)})` : ''}, was due ${relDay(t.due!, today).toLowerCase()}`).join('\n'), ['Plan my week']);
+      return reply(`${late.length} overdue:\n` + late.slice(0, 8).map((t) => `• ${t.title}${subj(t.subjectId) ? ` (${subj(t.subjectId)})` : ''}, was due ${relLow(t.due!)}`).join('\n'), ['Plan my week']);
     }
     case 'due': {
       const end = addDays(today, 6);
@@ -87,7 +96,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
           .map((e) => {
             const f = ins.forecasts.find((x) => x.examId === e.id);
             const topics = e.topics.length ? `, ${e.topics.filter((t) => t.done).length}/${e.topics.length} topics done` : '';
-            return `• ${e.title}: ${fmtDate(e.date)}${e.time ? ` ${fmtTime(e.time)}` : ''} (${relDay(e.date, today).toLowerCase()})${e.venue ? `, ${e.venue}` : ''}${topics}${f ? `, forecast ~${f.predicted}%` : ''}`;
+            return `• ${e.title}: ${fmtDate(e.date)}${e.time ? ` ${fmtTime(e.time)}` : ''} (${inDays(e.date)})${e.venue ? `, ${e.venue}` : ''}${topics}${f ? `, forecast ~${f.predicted}%` : ''}`;
           })
           .join('\n'),
         ['Plan my week', 'Study tips'],
@@ -123,7 +132,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
       const plan = generateSchedule(data, { from: today, days: 7, now });
       const next = plan.blocks[0];
       if (!next) return reply(plan.summary, ['Study tips']);
-      const nextDay = next.date === today ? `today at ${fmtTime(next.start)}` : `${relDay(next.date, today).toLowerCase()} at ${fmtTime(next.start)}`;
+      const nextDay = next.date === today ? `today at ${fmtTime(next.start)}` : `${relLow(next.date)} at ${fmtTime(next.start)}`;
       return reply(
         `Top priority: ${next.title} (${fmtMinutes(toMin(next.end) - toMin(next.start))}, ${nextDay}).\nWhy: ${next.reason}.\n\n${plan.summary} Open the AI planner to save the full plan.`,
         ['Plan my week', 'Study tips'],

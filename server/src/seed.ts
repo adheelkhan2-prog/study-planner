@@ -2,7 +2,7 @@
 //   npm run seed            (uses DB_FILE or ./data/study-planner.db)
 // Passwords come from SEED_ADMIN_PASSWORD / SEED_DEMO_PASSWORD, or the defaults printed below.
 import { uuid } from '../../shared/id';
-import { sampleData } from '../../shared/sample';
+import { exampleSemester } from '../../shared/sample';
 import { IMPORT_ORDER, savePrefs, upsert } from './repo';
 import { hashPassword } from './auth';
 import { openDb, tx, type DB } from './db';
@@ -21,7 +21,7 @@ export async function seed(db: DB, opts: { adminPassword?: string; demoPassword?
   const admin = await make('admin@studyplanner.local', 'Admin', 'admin', adminPassword);
   const demo = await make('demo@studyplanner.local', 'Thandi', 'student', demoPassword);
   if (demo.created) {
-    const data = sampleData();
+    const data = exampleSemester();
     tx(db, () => {
       for (const c of IMPORT_ORDER) for (const item of data[c] as { id: string }[]) upsert(db, c, demo.id, item);
       savePrefs(db, demo.id, data.prefs);
