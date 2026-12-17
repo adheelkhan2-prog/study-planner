@@ -12,7 +12,7 @@
 //    waiting (interleaving), and exams get review sessions spaced 1, 3 and 7 days before (spaced
 //    repetition) on top of learning sessions.
 // 4. Report: the blocks, each with the reason it was chosen, plus what could not fit.
-import { addDays, daysBetween, fromMin, nowHHMM, timeOfDay, toMin, todayKey, weekdayOf } from '../dates';
+import { addDays, daysBetween, fmtDate, fromMin, nowHHMM, timeOfDay, toMin, todayKey, weekdayOf } from '../dates';
 import { uuid } from '../id';
 import type { Data, DateKey, Exam, PlanBlock, Prefs, Subject, Task, TimeOfDay } from '../types';
 
@@ -167,7 +167,7 @@ export function generateSchedule(data: Data, opts: ScheduleOptions = {}): Schedu
       importance: PRIORITY_WEIGHT[t.priority] * (lastDay < today ? 1.5 : 1),
       reviewDays: new Set(),
       reviewDone: new Set(),
-      base: lastDay < today ? 'Overdue: finish it first' : `Due ${t.due === today ? 'today' : t.due}`,
+      base: lastDay < today ? 'Overdue: finish it first' : `Due ${t.due === today ? 'today' : fmtDate(t.due)}${t.dueTime ? ` ${t.dueTime}` : ''}`,
     });
   }
   for (const e of data.exams) {
@@ -193,7 +193,7 @@ export function generateSchedule(data: Data, opts: ScheduleOptions = {}): Schedu
       importance: 1.4 + e.weight / 50 + (5 - e.confidence) * 0.25,
       reviewDays,
       reviewDone: new Set(),
-      base: `${e.title} on ${e.date} (ready ${e.confidence}/5)`,
+      base: `${e.title} on ${fmtDate(e.date)} (readiness ${e.confidence}/5)`,
     });
   }
   // Weekly targets per subject, less what you've logged this week.
@@ -301,7 +301,7 @@ export function generateSchedule(data: Data, opts: ScheduleOptions = {}): Schedu
       ? 'No free time fits a study session in this range. Widen your study hours in Settings.'
       : 'Nothing to plan yet: add tasks with due dates, exams or weekly subject goals.'
     : `${blocks.length} sessions, ${Math.round(totalMinutes / 6) / 10} h over ${days} days. ` +
-      `Busiest day ${busiest[0]} (${Math.round(busiest[1] / 6) / 10} h).` +
+      `Busiest day ${fmtDate(busiest[0])} (${Math.round(busiest[1] / 6) / 10} h).` +
       (shortfalls.length ? ` ${shortfalls.length} item${shortfalls.length > 1 ? 's' : ''} won't fully fit before the deadline.` : ' Everything due fits before its deadline.');
   return { blocks, from, to, totalMinutes, perSubject, perDay, shortfalls, summary };
 }
