@@ -53,11 +53,10 @@ export const relDay = (k: DateKey, today: DateKey): string => {
   if (n > 1 && n < 7) return DAY_LONG[weekdayOf(k)];
   return n > 0 ? `in ${n} days` : `${-n} days ago`;
 };
-/** "3:05 PM" */
+/** "15:05": the 24-hour clock used on South African timetables. */
 export const fmtTime = (t: HHMM): string => {
   const m = toMin(t);
-  const h = Math.floor(m / 60);
-  return `${h % 12 === 0 ? 12 : h % 12}:${pad(m % 60)} ${h >= 12 ? 'PM' : 'AM'}`;
+  return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 };
 /** "1h 30m", "45m" */
 export const fmtMinutes = (min: number): string => {

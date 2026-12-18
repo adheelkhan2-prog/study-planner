@@ -17,21 +17,23 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const onHeight = useContext(BottomTabBarHeightCallbackContext);
   return (
-    <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, space.sm) }]} onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)} accessibilityRole="tablist">
+    <View style={[s.outer, { paddingBottom: Math.max(insets.bottom, space.sm) }]} onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)} pointerEvents="box-none">
+    <View style={s.wrap} accessibilityRole="tablist">
       {state.routes.map((route, i) => {
         const t = TABS[route.name] ?? { title: route.name, icon: 'ellipse-outline', on: 'ellipse' };
         const on = state.index === i;
         return (
           <Press key={route.key} onPress={() => !on && navigateToTab(route.key)} style={s.tab} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.title} testID={`tab-${route.name}`}>
-            <View style={[s.pill, on && { backgroundColor: color.accentDim }]}>
+            <View style={[s.pill, on && { backgroundColor: color.accentDim, borderColor: color.accentEdge }]}>
               <Icon name={on ? t.on : t.icon} size={22} color={on ? color.accentText : color.subtle} />
             </View>
-            <Text style={[s.label, { color: on ? color.text : color.subtle }]} numberOfLines={1}>
+            <Text style={[s.label, { color: on ? color.accentText : color.subtle }]} numberOfLines={1}>
               {t.title}
             </Text>
           </Press>
         );
       })}
+    </View>
     </View>
   );
 }
@@ -50,9 +52,10 @@ export default function TabsLayout() {
 
 const s = themed(() =>
   StyleSheet.create({
-    wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: color.bgRaised, borderTopWidth: 1, borderTopColor: color.line, paddingTop: space.xs },
+    outer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.md },
+    wrap: { flexDirection: 'row', backgroundColor: color.tabBar, borderRadius: radius.xl, borderWidth: 1, borderColor: color.border, paddingVertical: space.xs, paddingHorizontal: space.xs, shadowColor: color.shadow, shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
     tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 58, borderRadius: radius.md },
-    pill: { width: 56, height: 30, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+    pill: { width: 52, height: 30, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
     label: { fontFamily: font.bodyBold, fontSize: size.tiny, letterSpacing: 0.2 },
   }),
 );

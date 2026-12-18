@@ -94,8 +94,8 @@ export default function Admin() {
                 <Badge text={u.role} tone={u.role === 'admin' ? 'warn' : 'accent'} />
               </View>
               <Text style={[type.small, { marginTop: space.sm }]}>
-                {u.tasks} tasks · {fmtMinutes(u.studyMinutes)} studied · joined {new Date(u.createdAt).toLocaleDateString()}
-                {u.lastLoginAt ? ` · last in ${new Date(u.lastLoginAt).toLocaleDateString()}` : ''}
+                {u.tasks} tasks · {fmtMinutes(u.studyMinutes)} studied · joined {new Date(u.createdAt).toLocaleDateString('en-ZA')}
+                {u.lastLoginAt ? ` · last in ${new Date(u.lastLoginAt).toLocaleDateString('en-ZA')}` : ''}
               </Text>
               {!me ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md }}>

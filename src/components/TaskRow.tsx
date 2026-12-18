@@ -20,7 +20,7 @@ export function TaskRow({ task }: { task: Task }) {
   };
   return (
     <View style={s.row}>
-      <Press onPress={toggle} style={[s.check, task.done && { backgroundColor: color.good, borderColor: color.good }]} accessibilityRole="checkbox" accessibilityState={{ checked: task.done }} accessibilityLabel={`Mark ${task.title} ${task.done ? 'not done' : 'done'}`} hitSlop={8}>
+      <Press onPress={toggle} style={[s.check, subj && { borderColor: subj.color, backgroundColor: subj.color + '1A' }, task.done && { backgroundColor: color.good, borderColor: color.good }]} accessibilityRole="checkbox" accessibilityState={{ checked: task.done }} accessibilityLabel={`Mark ${task.title} ${task.done ? 'not done' : 'done'}`} hitSlop={8}>
         {task.done ? <Icon name="checkmark" size={16} color="#FFFFFF" /> : null}
       </Press>
       <Press onPress={() => router.push({ pathname: '/task/[id]', params: { id: task.id } })} style={{ flex: 1, gap: 3 }} accessibilityRole="button" accessibilityLabel={`Open ${task.title}`}>

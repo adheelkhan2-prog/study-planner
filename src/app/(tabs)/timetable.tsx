@@ -6,9 +6,10 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { addDays, DAY_SHORT, fmtDate, fmtTime, parseKey, toMin, todayKey, weekdayOf, weekStart } from '../../../shared/dates';
 import { Badge, Button, Card, Empty, Fab, Icon, IconButton, Press, Screen, Segmented } from '../../components/ui';
 import { haptic } from '../../feedback';
+import { publicHoliday } from '../../../shared/holidays';
 import { agendaFor, plural } from '../../lib';
 import { useData, useStore } from '../../store';
-import { color, font, radius, size, space, themed, type } from '../../theme';
+import { color, sa, font, radius, size, space, themed, type } from '../../theme';
 
 const HOUR_H = 44;
 
@@ -32,7 +33,7 @@ export default function Timetable() {
 
   const monthLabel = (() => {
     const a = parseKey(monday);
-    return a.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    return a.toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' });
   })();
 
   return (
@@ -63,11 +64,12 @@ export default function Timetable() {
           {days.map((k, i) => {
             const on = k === date;
             const busy = agendaFor(d, k).length;
+            const hol = publicHoliday(k);
             return (
-              <Press key={k} onPress={() => setDate(k)} style={[s.dayPill, on && { backgroundColor: color.accent }]} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${fmtDate(k)}, ${plural(busy, 'item')}`}>
+              <Press key={k} onPress={() => setDate(k)} style={[s.dayPill, hol && !on && { backgroundColor: sa.gold + '22' }, on && { backgroundColor: color.accent }]} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${fmtDate(k)}, ${hol ? `${hol}, ` : ''}${plural(busy, 'item')}`}>
                 <Text style={[s.dayName, on && { color: color.onAccent }]}>{DAY_SHORT[i].slice(0, 2)}</Text>
                 <Text style={[s.dayNum, on && { color: color.onAccent }, k === today && !on && { color: color.accentText }]}>{parseKey(k).getDate()}</Text>
-                <View style={[s.busy, { backgroundColor: busy ? (on ? color.onAccent : color.accent) : 'transparent' }]} />
+                <View style={[s.busy, { backgroundColor: hol ? sa.gold : busy ? (on ? color.onAccent : color.accent) : 'transparent' }]} />
               </Press>
             );
           })}
@@ -83,6 +85,15 @@ export default function Timetable() {
       {view === 'day' ? (
         <>
           <Text style={[type.h2, { marginVertical: space.sm }]}>{fmtDate(date)}</Text>
+          {publicHoliday(date) ? (
+            <View style={s.holiday}>
+              <Icon name="flag" size={18} color={sa.gold} />
+              <View style={{ flex: 1 }}>
+                <Text style={type.h3}>{publicHoliday(date)}</Text>
+                <Text style={type.small}>South African public holiday: no classes. A good day to catch up.</Text>
+              </View>
+            </View>
+          ) : null}
           {agenda.length ? (
             <View style={{ gap: space.sm }}>
               {agenda.map((a) => {
@@ -153,6 +164,10 @@ function Legend() {
         <Icon name="flag" size={12} color={color.bad} />
         <Text style={type.small}>Exam</Text>
       </View>
+      <View style={s.legendItem}>
+        <View style={[s.swatch, { backgroundColor: sa.gold + '55' }]} />
+        <Text style={type.small}>Public holiday</Text>
+      </View>
     </View>
   );
 }
@@ -171,7 +186,7 @@ function WeekGrid({ days, width }: { days: string[]; width: number }) {
     <Card style={{ padding: space.sm, marginTop: space.sm }}>
       <View style={{ flexDirection: 'row', marginLeft: gutter }}>
         {days.map((k, i) => (
-          <Text key={k} style={[s.colHead, { width: colW }, k === today && { color: color.accentText }]}>
+          <Text key={k} style={[s.colHead, { width: colW }, publicHoliday(k) ? { color: sa.gold } : null, k === today && { color: color.accentText }]}>
             {DAY_SHORT[i]}
           </Text>
         ))}
@@ -180,12 +195,17 @@ function WeekGrid({ days, width }: { days: string[]; width: number }) {
         <View style={{ width: gutter, height: hours.length * HOUR_H }}>
           {hours.map((h) => (
             <Text key={h} style={[s.hour, { top: (h - startH) * HOUR_H - 6 }]}>
-              {h}:00
+              {String(h).padStart(2, '0')}:00
             </Text>
           ))}
         </View>
         {days.map((k, i) => (
-          <View key={k} style={{ width: colW, height: hours.length * HOUR_H, borderLeftWidth: 1, borderLeftColor: color.line, backgroundColor: k === today ? color.accentDim : undefined }}>
+          <View key={k} style={{ width: colW, height: hours.length * HOUR_H, borderLeftWidth: 1, borderLeftColor: color.line, backgroundColor: k === today ? color.accentDim : publicHoliday(k) ? sa.gold + '1A' : undefined }}>
+            {publicHoliday(k) ? (
+              <Text style={s.holTag} numberOfLines={1} accessibilityLabel={`${publicHoliday(k)}, public holiday`}>
+                Holiday
+              </Text>
+            ) : null}
             {hours.map((h) => (
               <View key={h} style={{ position: 'absolute', top: (h - startH) * HOUR_H, left: 0, right: 0, borderTopWidth: 1, borderTopColor: color.line }} />
             ))}
@@ -252,5 +272,7 @@ const s = themed(() =>
     legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, marginTop: space.lg, justifyContent: 'center' },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     swatch: { width: 16, height: 12, borderRadius: 3 },
+    holiday: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: sa.gold + '1F', borderWidth: 1, borderColor: sa.gold + '55', marginBottom: space.sm },
+    holTag: { position: 'absolute', top: 4, left: 0, right: 0, textAlign: 'center', fontFamily: font.bodyBold, fontSize: 8, color: sa.gold },
   }),
 );

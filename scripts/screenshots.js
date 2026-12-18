@@ -50,7 +50,7 @@ const base = 'http://localhost:8091';
 
   await go('/');
   await snap('05-today');
-  await page.getByTestId('quick-add').fill('ERD draft for DBMS301 friday 5pm !high 2h');
+  await page.getByTestId('quick-add').fill('ERD draft for DBMS301 friday 17:00 !high 2h');
   await page.waitForTimeout(300);
   await snap('06-today-quick-add');
   await go('/timetable');

@@ -4,12 +4,13 @@ import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { addDays, fmtDate, fmtMinutes, fmtTime, nowHHMM, toMin, todayKey } from '../../../shared/dates';
+import { holidaysBetween, publicHoliday } from '../../../shared/holidays';
 import { QuickAdd } from '../../components/QuickAdd';
 import { TaskRow } from '../../components/TaskRow';
-import { Badge, Banner, Button, Card, Dot, Empty, IconButton, Press, ProgressBar, Screen, SectionTitle } from '../../components/ui';
+import { Badge, Banner, Button, Card, Dot, Empty, GradientFill, Icon, IconButton, Press, ProgressBar, SAFlag, Screen, SectionTitle, StatTile } from '../../components/ui';
 import { agendaFor, examCountdown, greeting, topicProgress, weekMinutes } from '../../lib';
 import { useData, useStore } from '../../store';
-import { color, font, radius, size, space, themed, type } from '../../theme';
+import { color, font, radius, sa, size, space, themed, type } from '../../theme';
 
 export default function Today() {
   const { state, sync, update, resetAll } = useStore();
@@ -27,6 +28,8 @@ export default function Today() {
   const goal = d.prefs.weeklyGoalHours * 60;
   const name = state.account?.user.name || d.prefs.displayName;
   const empty = !d.subjects.length && !d.tasks.length && !d.classes.length;
+  const holidayToday = publicHoliday(today);
+  const nextHoliday = holidaysBetween(addDays(today, 1), addDays(today, 21))[0];
 
   return (
     <Screen>
@@ -60,6 +63,25 @@ export default function Today() {
         </View>
       ) : null}
 
+      {holidayToday || nextHoliday ? (
+        <View style={s.holiday} accessibilityRole="text">
+          <View style={s.flag}>
+            <SAFlag width={30} />
+          </View>
+          <Text style={[type.small, { flex: 1, color: color.text }]}>
+            {holidayToday ? (
+              <>
+                <Text style={{ fontFamily: font.bodyBold }}>{holidayToday}</Text> today: a public holiday, so no classes. Catch up at your own pace.
+              </>
+            ) : (
+              <>
+                <Text style={{ fontFamily: font.bodyBold }}>{nextHoliday!.name}</Text> on {fmtDate(nextHoliday!.date)}: no classes that day.
+              </>
+            )}
+          </Text>
+        </View>
+      ) : null}
+
       <QuickAdd />
 
       {empty ? (
@@ -74,22 +96,42 @@ export default function Today() {
       ) : null}
 
       {current || next ? (
-        <Card style={{ marginTop: space.lg }} accent={d.subjectOf((current ?? next)!.subjectId)?.color ?? color.accent}>
-          <Text style={type.label}>{current ? 'Now' : `Next · ${fmtTime(next!.start)}`}</Text>
-          <Text style={[type.h2, { marginTop: 4 }]}>{(current ?? next)!.title}</Text>
-          <Text style={type.small} numberOfLines={2}>
-            {(current ?? next)!.detail}
+        <Press
+          onPress={() => {
+            const a = (current ?? next)!;
+            if (a.kind === 'study') router.push({ pathname: '/focus', params: { subjectId: a.subjectId ?? '', blockId: a.blockId ?? '' } });
+            else router.push('/timetable');
+          }}
+          style={s.hero}
+          accessibilityRole="button"
+          accessibilityLabel={`${current ? 'Now' : 'Next'}: ${(current ?? next)!.title}`}
+        >
+          <GradientFill from={color.heroFrom} to={color.heroTo} />
+          <View style={s.heroRing} />
+          <View style={[s.heroRing, { right: -10, top: 50, width: 120, height: 120 }]} />
+          <View style={s.heroTag}>
+            <View style={[s.liveDot, !current && { backgroundColor: 'rgba(255,255,255,0.7)' }]} />
+            <Text style={s.heroTagText}>{current ? `Now · until ${fmtTime((current ?? next)!.end ?? '')}` : `Next · ${fmtTime(next!.start)}`}</Text>
+          </View>
+          <Text style={s.heroTitle} numberOfLines={2}>
+            {(current ?? next)!.title}
           </Text>
-          {(current ?? next)!.kind === 'study' ? (
-            <Button
-              title="Start focus session"
-              icon="timer-outline"
-              small
-              style={{ marginTop: space.md, alignSelf: 'flex-start' }}
-              onPress={() => router.push({ pathname: '/focus', params: { subjectId: (current ?? next)!.subjectId ?? '', blockId: (current ?? next)!.blockId ?? '' } })}
-            />
-          ) : null}
-        </Card>
+          <Text style={s.heroDetail} numberOfLines={2}>
+            {(current ?? next)!.kind === 'study' ? 'AI study block' : (current ?? next)!.detail}
+          </Text>
+          <View style={s.heroCta}>
+            <Icon name={(current ?? next)!.kind === 'study' ? 'timer-outline' : 'calendar-outline'} size={16} color={color.heroFrom} />
+            <Text style={s.heroCtaText}>{(current ?? next)!.kind === 'study' ? 'Start focus session' : 'Open timetable'}</Text>
+          </View>
+        </Press>
+      ) : null}
+
+      {!empty ? (
+        <View style={s.stats}>
+          <StatTile icon="calendar" value={`${agenda.filter((a) => a.kind === 'class').length}`} label="Classes today" tint={sa.blue} onPress={() => router.push('/timetable')} />
+          <StatTile icon="checkbox" value={`${due.length}`} label="Due soon" tint={due.some((t) => t.due! < today) ? sa.red : sa.gold} onPress={() => router.push('/tasks')} />
+          <StatTile icon="flame" value={`${goal ? Math.round((wk / goal) * 100) : 0}%`} label="Weekly goal" tint={sa.green} onPress={() => router.push('/progress')} />
+        </View>
       ) : null}
 
       <SectionTitle right={<Press onPress={() => router.push('/planner')} accessibilityRole="button"><Text style={s.link}>AI plan</Text></Press>}>Today</SectionTitle>
@@ -134,8 +176,8 @@ export default function Today() {
               return (
                 <Card key={e.id} accent={sub?.color} onPress={() => router.push({ pathname: '/exam/[id]', params: { id: e.id } })} label={`${e.title}, ${examCountdown(e)}`}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    <View style={s.count}>
-                      <Text style={s.countNum}>{examCountdown(e).split(' ')[0]}</Text>
+                    <View style={[s.count, sub && { backgroundColor: sub.color + '26', borderColor: sub.color + '55' }]}>
+                      <Text style={[s.countNum, sub && { color: sub.color }]}>{examCountdown(e).split(' ')[0]}</Text>
                       <Text style={s.countLbl}>{/\d/.test(examCountdown(e)) ? 'days' : ''}</Text>
                     </View>
                     <View style={{ flex: 1, gap: 4 }}>
@@ -182,7 +224,19 @@ const s = themed(() =>
     link: { fontFamily: font.bodyBold, fontSize: size.small, color: color.accentText },
     agendaRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
     time: { width: 66, fontFamily: font.bodyBold, fontSize: size.small, color: color.muted },
-    count: { width: 58, height: 58, borderRadius: radius.md, backgroundColor: color.surface2, alignItems: 'center', justifyContent: 'center' },
+    count: { width: 58, height: 58, borderRadius: radius.md, backgroundColor: color.surface2, borderWidth: 1, borderColor: color.line, alignItems: 'center', justifyContent: 'center' },
+    hero: { marginTop: space.lg, borderRadius: radius.xl, padding: space.xl, overflow: 'hidden', minHeight: 170, shadowColor: color.heroFrom, shadowOpacity: 0.45, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+    heroRing: { position: 'absolute', right: -40, top: -50, width: 170, height: 170, borderRadius: 999, borderWidth: 22, borderColor: 'rgba(255,255,255,0.09)' },
+    heroTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 5 },
+    liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#7CFFB2' },
+    heroTagText: { fontFamily: font.bodyBold, fontSize: size.label, letterSpacing: 0.4, color: color.onHero },
+    heroTitle: { fontFamily: font.display, fontSize: size.title, lineHeight: 30, color: color.onHero, marginTop: space.md },
+    heroDetail: { fontFamily: font.body, fontSize: size.small, lineHeight: 18, color: 'rgba(255,255,255,0.82)', marginTop: 4 },
+    heroCta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, marginTop: space.lg },
+    heroCtaText: { fontFamily: font.bodyBold, fontSize: size.small, color: color.heroFrom },
+    holiday: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: color.surface, borderWidth: 1, borderColor: sa.gold + '55', marginBottom: space.md },
+    flag: { borderRadius: 3, overflow: 'hidden' },
+    stats: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
     countNum: { fontFamily: font.display, fontSize: size.h2, color: color.text },
     countLbl: { fontFamily: font.bodySemi, fontSize: size.tiny, color: color.subtle },
   }),

@@ -57,7 +57,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
     case 'help':
       return reply(
         'I can tell you what is due, when your exams and classes are, what to study next, and how you are doing. ' +
-          'I can also add tasks: try "Add COS301 assignment due Friday 5pm !high 3h".',
+          'I can also add tasks: try "Add COS301 assignment due Friday 17:00 !high 3h".',
         ["What's due this week?", 'When is my next exam?', 'Study tips'],
       );
     case 'add': {
@@ -162,7 +162,7 @@ export function assistantReply(message: string, data: Data, now: Date = new Date
       return reply(
         "That sounds hard. Break it down: pick one small task you can finish in 25 minutes and start the focus timer. Sleep, food and short walks really do help memory." +
           (next ? ` You have ${daysBetween(today, next.date)} days until ${next.title}: let the AI planner spread the work so it's manageable.` : '') +
-          ' If it feels like too much, talk to someone you trust or your campus student counselling service.',
+          ' If it feels like too much, talk to someone you trust or your campus Student Counselling Centre. You can also call the SADAG Student Helpline on 0800 567 567 or Lifeline South Africa on 0861 322 322, any time.',
         ['Plan my week', 'Study tips'],
       );
     }

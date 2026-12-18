@@ -1,5 +1,6 @@
 // Small helpers shared by screens.
 import { addDays, daysBetween, toMin, todayKey, weekdayOf } from '../shared/dates';
+import { publicHoliday } from '../shared/holidays';
 import type { QuickAdd } from '../shared/ai/nlp';
 import { uuid } from '../shared/id';
 import type { Assessment, Data, Exam, Task } from '../shared/types';
@@ -54,7 +55,7 @@ export function agendaFor(d: Data, date: string): AgendaItem[] {
   const name = (id: string | null) => d.subjects.find((s) => s.id === id)?.name;
   const items: AgendaItem[] = [
     ...d.classes
-      .filter((c) => c.day === wd)
+      .filter((c) => c.day === wd && !publicHoliday(date))
       .map((c) => ({ key: `c${c.id}`, start: c.start, end: c.end, title: name(c.subjectId) ?? c.title, detail: `${c.kind}${c.location ? ` · ${c.location}` : ''}`, kind: 'class' as const, subjectId: c.subjectId })),
     ...d.plan
       .filter((b) => b.date === date)

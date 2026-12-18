@@ -32,6 +32,15 @@ const DARK = {
   shadow: '#000000',
   chartGrid: 'rgba(255,255,255,0.07)',
   fadeFrom: 'rgba(14,16,22,0)',
+  // Gradients: primary actions run accent -> accent2; the hero card and backdrop glow use these too.
+  accent2: '#C77DFF',
+  heroFrom: '#6A55F5',
+  heroTo: '#B24FD9',
+  onHero: '#FFFFFF',
+  glowA: '#7B61FF',
+  glowB: '#1FC8B4',
+  glowOpacity: '0.32',
+  tabBar: 'rgba(24,27,37,0.94)',
 };
 export type Palette = { [K in keyof typeof DARK]: string };
 
@@ -62,7 +71,21 @@ const LIGHT: Palette = {
   shadow: '#5B5040',
   chartGrid: 'rgba(30,28,40,0.08)',
   fadeFrom: 'rgba(246,244,239,0)',
+  accent2: '#9B45D6',
+  heroFrom: '#5B4BE0',
+  heroTo: '#9B45D6',
+  onHero: '#FFFFFF',
+  glowA: '#8B7CFF',
+  glowB: '#3CC7B0',
+  glowOpacity: '0.22',
+  tabBar: 'rgba(255,255,255,0.96)',
 };
+
+/**
+ * South African flag colours, tuned to read on both themes. Used for the stat tiles, the public
+ * holiday marker, the flag ribbon and the subject colour choices.
+ */
+export const sa = { green: '#14A866', gold: '#F2A900', red: '#E5484D', blue: '#3D6FE0', black: '#1C1B24', white: '#FFFFFF' } as const;
 
 export type Scheme = 'dark' | 'light';
 export const PALETTES: Record<Scheme, Palette> = { dark: { ...DARK }, light: LIGHT };

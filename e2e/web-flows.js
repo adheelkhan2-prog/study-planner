@@ -47,7 +47,7 @@ const shot = (p, n) => p.screenshot({ path: `${out}/${n}.png` });
   await shot(page, 'flow-today-dark');
 
   await step('quick add task', async () => {
-    await page.getByTestId('quick-add').fill('Lab report for DBMS301 tomorrow 5pm !high 2h');
+    await page.getByTestId('quick-add').fill('Lab report for DBMS301 tomorrow 17:00 !high 2h');
     await page.getByText('Add task').waitFor();
     await shot(page, 'flow-quickadd');
     await page.getByTestId('quick-add-save').click();

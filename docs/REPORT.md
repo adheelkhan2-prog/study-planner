@@ -21,7 +21,7 @@ subtitle: "PBDV301 / PBDE401 Project 2 · Group 29 & 17 · Durban University of 
 
 1. [Introduction](#1-introduction)
 2. [Materials and Methods](#2-materials-and-methods)
-   - 2.1 Architecture · 2.2 Technology stack · 2.3 Database design · 2.4 REST API · 2.5 AI components · 2.6 Security and POPIA · 2.7 Development method
+   - 2.1 Architecture · 2.2 Technology stack · 2.3 Database design · 2.4 REST API · 2.5 AI components · 2.6 Security and POPIA · 2.7 South African context · 2.8 Development method
 3. [User Guide](#3-user-guide)
 4. [Source Code Overview](#4-source-code-overview)
 5. [Testing and Quality Assurance](#5-testing-and-quality-assurance)
@@ -62,7 +62,7 @@ Out of scope: integration with the university LMS, group/shared timetables, push
 
 The app has 5 tabs (Today, Timetable, Tasks, Notes, Progress) and 20 further screens. All AI features run on
 the phone without a network connection; when signed in to a server that has a language-model key, the server
-adds written coaching on top. 104 automated tests (86 unit/component-level, 18 API integration) and 12
+adds written coaching on top. 108 automated tests (90 unit/component-level, 18 API integration) and 12
 end-to-end browser flows pass; GitHub Actions builds the APK and the web demo on every push.
 
 ---
@@ -280,7 +280,21 @@ All AI code is in `shared/ai/` and is covered by unit tests.
 | **POPIA**: security safeguards | As above; data stays on the phone unless the student signs in |
 | **POPIA**: cross-border | The optional LLM receives only anonymous numbers and titles; documented in the notice |
 
-### 2.7 Development method
+### 2.7 South African context
+
+The app is built for students at South African universities and universities of technology:
+
+| Area | What the app does |
+| --- | --- |
+| Public holidays | All public holidays in the Public Holidays Act 36 of 1994 are built in. They include Good Friday and Family Day, calculated from Easter, and the rule that a holiday falling on a Sunday moves to the Monday. On these days the timetable shows a gold *Holiday* marker, classes are left out, the AI planner treats the whole day as free study time, and Today warns about the next holiday three weeks ahead. |
+| Time and dates | 24-hour clock (09:00, 17:30) as on SA timetables; day-month order (“Fri 18 Dec”); quick add reads 21/12 as 21 December; `en-ZA` locale for all dates. |
+| Results | Marks are percentages: 50% is a pass and 75% a distinction. |
+| Load-shedding | Everything works offline and is saved on the phone; reminders are local notifications, so they still arrive without mobile data or Wi-Fi. |
+| Support | When a student says they are stressed, the assistant points to their campus Student Counselling Centre, the SADAG Student Helpline (0800 567 567) and Lifeline South Africa (0861 322 322). |
+| Privacy | POPIA (Act 4 of 2013) and the Information Regulator, see 2.6. |
+| Language and look | South African English spelling (colour, organise, programme); example data uses DUT campuses (ML Sultan, Steve Biko, Ritson); the welcome screen carries the South African flag, and the stat tiles and subject colours use the flag’s green, gold, red and blue. |
+
+### 2.8 Development method
 
 Scrum with four two-week sprints (see section 6). Git with small commits on `main`, protected by the
 **Checks** workflow (typecheck, lint, unit and API tests). Code is modular: shared engine, API layered as
@@ -317,7 +331,8 @@ model functions.
 | --- | --- |
 | ![Today](screenshots/05-today.png){width=45%} | ![Quick add](screenshots/06-today-quick-add.png){width=45%} |
 
-The home screen shows what's on now and next, today's classes, study blocks and exams in time order, tasks due
+The home screen opens with a gradient card for what's on now or next, three tiles (classes today, tasks due,
+weekly goal) and a notice of the next public holiday. Below are today's classes, study blocks and exams in time order, tasks due
 today or tomorrow, upcoming exams with countdowns and topic progress, and this week's study time against your goal.
 **Quick add** understands plain sentences, e.g. *"ERD draft for DBMS301 friday 5pm !high 2h"*: the chips show
 what was understood before you add it. Top right: the study assistant and settings.
@@ -329,7 +344,8 @@ what was understood before you add it. Top right: the study assistant and settin
 | ![Day](screenshots/07-timetable-day.png){width=45%} | ![Week](screenshots/08-timetable-week.png){width=45%} |
 
 Switch between **Day** and **Week**. Use the arrows or the day strip to move between weeks. Solid blocks are
-classes; dashed blocks are AI study blocks; red marks exams. In the day view a study block can be ticked off or
+classes; dashed blocks are AI study blocks; red marks exams; a gold column marks a South African public holiday,
+when no classes are shown. In the day view a study block can be ticked off or
 started as a focus session. The **+** button adds a class.
 
 ![Class editor](screenshots/28-class-editor.png){width=45%}
@@ -490,7 +506,7 @@ Notable pieces:
 
 | Level | Tool | What | Count | Result |
 | --- | --- | --- | --- | --- |
-| Unit | Jest (jest-expo) | AI engine, validation, dates, store migration, model, reminders, backups, helpers | 86 | all pass |
+| Unit | Jest (jest-expo) | AI engine, validation, dates, SA public holidays, store migration, model, reminders, backups, helpers | 90 | all pass |
 | Integration | node:test + supertest | Every API route against an in-memory SQLite database: status codes, auth, roles, isolation, cascade | 18 | all pass |
 | End-to-end (UI) | Playwright, Chromium at phone size | 12 user flows in the built app | 12 | all pass, no console errors |
 | Static | TypeScript strict, ESLint (expo config) | whole code base | – | 0 errors |
@@ -516,6 +532,8 @@ All automated checks run in GitHub Actions on every push (**Checks** workflow).
 | U12 | Outbox: put then delete same record | only delete sent; parents before children | Pass |
 | U13 | Reminders: exam with 1-day and 2-hour reminders | two notifications at the right times; none in the past; cap 60 | Pass |
 | U14 | Backup restore with an invalid record and `<script>` in a title | record skipped, text cleaned, broken links cleared | Pass |
+| U15 | SA public holidays for 2026 | Freedom Day 27 Apr, Good Friday 3 Apr, Family Day 6 Apr, Day of Reconciliation 16 Dec | Pass |
+| U16 | Holiday on a Sunday (9 Aug 2026) | Monday 10 Aug is a public holiday (observed) | Pass |
 | I1 | Register first user | 201, role admin; second user student | Pass |
 | I2 | Duplicate email | 409 | Pass |
 | I3 | Wrong email vs wrong password | identical 401 message | Pass |
@@ -635,6 +653,7 @@ and in the web demo, user-facing text checked.
 | PB16 | As a student I want to ask an assistant what to study | Could | 5 | 4 | Done |
 | PB17 | As a student I want exam mark predictions | Should | 3 | 3 | Done |
 | PB18 | As a student I want dark and light themes | Could | 2 | 4 | Done |
+| PB21 | As a South African student I want public holidays, 24-hour times and local support numbers | Should | 3 | 4 | Done |
 | PB19 | As a student I want to share a timetable with classmates | Won't (this release) | 8 | – | Backlog |
 | PB20 | As a student I want LMS deadlines imported automatically | Won't (this release) | 13 | – | Backlog |
 
@@ -701,6 +720,8 @@ server-sent push notifications and on-device machine-learning models trained on 
 - OWASP Foundation. (2021). *OWASP Top 10*. https://owasp.org/Top10/
 - Republic of South Africa. (2013). *Protection of Personal Information Act 4 of 2013*. Government Gazette 37067.
 - Information Regulator (South Africa). (2026). https://inforeg.org.za/
+- Republic of South Africa. (1994). *Public Holidays Act 36 of 1994*.
+- South African Depression and Anxiety Group (SADAG). (2026). *Helplines*. https://www.sadag.org/
 - Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*(3), 354–380.
 - Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest, 14*(1), 4–58.
 - Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science, 35*, 481–498.

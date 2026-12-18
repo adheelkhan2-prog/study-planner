@@ -2,6 +2,7 @@
 // accessibility labels stay consistent.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import React, { useContext } from 'react';
 import {
@@ -22,6 +23,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { haptic } from '../feedback';
 import { color, font, radius, size, space, themed, touch, type } from '../theme';
 
@@ -44,6 +46,67 @@ export function Press({ style, children, tick = true, onPress, ...rest }: Pressa
   );
 }
 
+/** Soft violet and teal glow behind the top of every screen, so pages aren't a flat slab of colour. */
+export function Backdrop() {
+  const o = Number(color.glowOpacity);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height={460} viewBox="0 0 400 460" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id="glowA" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color.glowA} stopOpacity={o} />
+            <Stop offset="1" stopColor={color.glowA} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="glowB" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color.glowB} stopOpacity={o * 0.7} />
+            <Stop offset="1" stopColor={color.glowB} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={60} cy={20} rx={300} ry={230} fill="url(#glowA)" />
+        <Ellipse cx={380} cy={90} rx={220} ry={200} fill="url(#glowB)" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The South African flag, drawn to scale (2:3). */
+export function SAFlag({ width = 24 }: { width?: number }) {
+  const Y = 'M0,0 L4.5,3 L0,6 M4.5,3 L9,3';
+  return (
+    <Svg width={width} height={(width * 2) / 3} viewBox="0 0 9 6" accessibilityLabel="South African flag">
+      <Rect x={0} y={0} width={9} height={6} fill="#001489" />
+      <Rect x={0} y={0} width={9} height={3} fill="#E03C31" />
+      <Path d={Y} stroke="#FFFFFF" strokeWidth={2} fill="none" strokeLinejoin="miter" />
+      <Path d={Y} stroke="#007749" strokeWidth={1.2} fill="none" strokeLinejoin="miter" />
+      <Path d="M0,0.9 L3.15,3 L0,5.1 Z" fill="#FFB81C" />
+      <Path d="M0,1.5 L2.25,3 L0,4.5 Z" fill="#000000" />
+    </Svg>
+  );
+}
+
+/** The accent gradient as a background layer; put it first inside a view with overflow hidden. */
+export const GradientFill = ({ from, to, style }: { from?: string; to?: string; style?: StyleProp<ViewStyle> }) => (
+  <LinearGradient colors={[from ?? color.accent, to ?? color.accent2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, style]} pointerEvents="none" />
+);
+
+/** A small coloured number tile: icon, value and caption. */
+export function StatTile({ icon, value, label, tint, onPress }: { icon: IconName; value: string; label: string; tint: string; onPress?: () => void }) {
+  return (
+    <Press onPress={onPress ?? (() => {})} tick={!!onPress} style={[s.stat, { borderColor: tint + '33' }]} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={`${label}: ${value}`}>
+      <LinearGradient colors={[tint + '2E', tint + '08']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <View style={[s.statIcon, { backgroundColor: tint + '30' }]}>
+        <Icon name={icon} size={16} color={tint} />
+      </View>
+      <Text style={s.statVal} numberOfLines={1}>
+        {value}
+      </Text>
+      <Text style={s.statLbl} numberOfLines={1}>
+        {label}
+      </Text>
+    </Press>
+  );
+}
+
 /** Scrolling screen with safe-area and tab-bar padding. */
 export function Screen({ children, header, scroll = true, pad = true, overlay }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; pad?: boolean; overlay?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -52,6 +115,7 @@ export function Screen({ children, header, scroll = true, pad = true, overlay }:
   const content = { paddingHorizontal: pad ? space.lg : 0, paddingTop: header ? space.sm : insets.top + space.lg, paddingBottom: bottom };
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <Backdrop />
       {header ? <View style={{ paddingTop: insets.top }}>{header}</View> : null}
       {scroll ? (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={content} keyboardShouldPersistTaps="handled">
@@ -143,7 +207,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const bg = { primary: color.accent, secondary: color.surface2, ghost: 'transparent', danger: color.badDim }[variant];
+  const bg = { primary: 'transparent', secondary: color.surface2, ghost: 'transparent', danger: color.badDim }[variant];
   const fg = { primary: color.onAccent, secondary: color.text, ghost: color.accentText, danger: color.bad }[variant];
   return (
     <Press
@@ -155,6 +219,7 @@ export function Button({
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       testID={testID}
     >
+      {variant === 'primary' ? <GradientFill /> : null}
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={small ? 16 : 18} color={fg} /> : null}
       <Text style={[s.btnText, small && { fontSize: size.small }, { color: fg }]}>{title}</Text>
     </Press>
@@ -304,7 +369,7 @@ export function ProgressBar({ value, tint, height = 8 }: { value: number; tint?:
   const v = Math.max(0, Math.min(1, value || 0));
   return (
     <View style={{ height, borderRadius: height, backgroundColor: color.surface3, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}>
-      <View style={{ width: `${v * 100}%`, height, borderRadius: height, backgroundColor: tint ?? color.accent }} />
+      <View style={{ width: `${v * 100}%`, height, borderRadius: height, backgroundColor: tint ?? color.accent, overflow: 'hidden' }}>{tint ? null : <GradientFill />}</View>
     </View>
   );
 }
@@ -328,6 +393,9 @@ export function Fab({ onPress, label, icon = 'add' }: { onPress: () => void; lab
   const tabBar = useContext(BottomTabBarHeightContext) ?? 0;
   return (
     <Press onPress={onPress} style={[s.fab, { bottom: tabBar + space.lg }]} accessibilityRole="button" accessibilityLabel={label} testID="fab">
+      <View style={s.fabFill}>
+        <GradientFill />
+      </View>
       <Icon name={icon} size={28} color={color.onAccent} />
     </Press>
   );
@@ -354,10 +422,10 @@ export const s = themed(() =>
   StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, paddingVertical: space.xs, minHeight: 52 },
     iconBtn: { width: touch.min, height: touch.min, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-    card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: color.line, overflow: 'hidden' },
+    card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: color.line, borderTopColor: color.border, overflow: 'hidden', shadowColor: color.shadow, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
     cardStripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
     section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xxl, marginBottom: space.sm },
-    btn: { minHeight: touch.primary, borderRadius: radius.md, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+    btn: { overflow: 'hidden', minHeight: touch.primary, borderRadius: radius.md, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
     btnSmall: { minHeight: 38, paddingHorizontal: space.md, borderRadius: radius.sm },
     btnText: { fontFamily: font.bodyBold, fontSize: size.body },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, minHeight: 36, borderRadius: radius.pill, backgroundColor: color.surface2, borderWidth: 1, borderColor: 'transparent' },
@@ -386,14 +454,18 @@ export const s = themed(() =>
       width: 60,
       height: 60,
       borderRadius: 30,
-      backgroundColor: color.accent,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: color.shadow,
-      shadowOpacity: 0.35,
+      shadowColor: color.accent,
+      shadowOpacity: 0.5,
       shadowRadius: 14,
       shadowOffset: { width: 0, height: 6 },
       elevation: 6,
     },
+    fabFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 30, overflow: 'hidden' },
+    stat: { flex: 1, minHeight: 96, borderRadius: radius.lg, padding: space.md, borderWidth: 1, overflow: 'hidden', backgroundColor: color.surface, gap: 2 },
+    statIcon: { width: 30, height: 30, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+    statVal: { fontFamily: font.display, fontSize: size.h2, color: color.text, fontVariant: ['tabular-nums'] },
+    statLbl: { fontFamily: font.bodySemi, fontSize: size.label, color: color.muted },
   }),
 );

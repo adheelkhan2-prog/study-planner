@@ -13,6 +13,7 @@
 //    repetition) on top of learning sessions.
 // 4. Report: the blocks, each with the reason it was chosen, plus what could not fit.
 import { addDays, daysBetween, fmtDate, fromMin, nowHHMM, timeOfDay, toMin, todayKey, weekdayOf } from '../dates';
+import { publicHoliday } from '../holidays';
 import { uuid } from '../id';
 import type { Data, DateKey, Exam, PlanBlock, Prefs, Subject, Task, TimeOfDay } from '../types';
 
@@ -85,7 +86,8 @@ export function freeWindows(data: Data, day: DateKey, earliest: number | null): 
   if (earliest != null) start = Math.max(start, Math.ceil(earliest / 5) * 5);
   if (start >= end) return [];
   const wd = weekdayOf(day);
-  const busy: [number, number][] = data.classes
+  // No classes on South African public holidays, so the whole day is free.
+  const busy: [number, number][] = (publicHoliday(day) ? [] : data.classes)
     .filter((c) => c.day === wd && c.kind !== 'study')
     .map((c) => [toMin(c.start) - 10, toMin(c.end) + 10] as [number, number]);
   for (const e of data.exams) {

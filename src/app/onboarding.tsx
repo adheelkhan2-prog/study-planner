@@ -8,11 +8,11 @@ import { exampleSemester } from '../../shared/sample';
 import { DAY_SHORT } from '../../shared/dates';
 import { uuid } from '../../shared/id';
 import { SUBJECT_COLORS, type Subject, type TimeOfDay } from '../../shared/types';
-import { Button, Chip, Dot, Field, Icon, Press, Stepper } from '../components/ui';
+import { Backdrop, Button, SAFlag, Chip, Dot, Field, GradientFill, Icon, Press, Stepper } from '../components/ui';
 import { haptic } from '../feedback';
 import { setupNotifications } from '../notifications';
 import { useStore } from '../store';
-import { color, font, radius, size, space, themed, type } from '../theme';
+import { color, font, radius, sa, size, space, themed, type } from '../theme';
 
 const TIMES: { value: TimeOfDay; label: string }[] = [
   { value: 'morning', label: 'Morning' },
@@ -21,12 +21,13 @@ const TIMES: { value: TimeOfDay; label: string }[] = [
   { value: 'night', label: 'Late night' },
 ];
 
-const FEATURES: { icon: 'calendar' | 'sparkles' | 'flag' | 'stats-chart' | 'document-text'; text: string }[] = [
-  { icon: 'calendar', text: 'Timetable, tasks and exams in one place' },
-  { icon: 'sparkles', text: 'AI builds your study schedule around your classes' },
-  { icon: 'flag', text: 'Exam countdowns and reminders' },
-  { icon: 'stats-chart', text: 'Progress tracking and AI performance insights' },
-  { icon: 'document-text', text: 'Notes that turn into flashcards' },
+const FEATURES: { icon: 'calendar' | 'sparkles' | 'flag' | 'stats-chart' | 'document-text' | 'flash-off'; text: string; tint: string }[] = [
+  { icon: 'calendar', text: 'Timetable, tasks and exams in one place', tint: sa.blue },
+  { icon: 'sparkles', text: 'AI builds your study schedule around your classes', tint: '#9B7BFF' },
+  { icon: 'flag', text: 'Exam countdowns and reminders', tint: sa.red },
+  { icon: 'stats-chart', text: 'Progress tracking and AI performance insights', tint: sa.green },
+  { icon: 'document-text', text: 'Notes that turn into flashcards', tint: '#1FC8B4' },
+  { icon: 'flash-off', text: 'Works offline through load-shedding, with SA public holidays built in', tint: sa.gold },
 ];
 
 export default function Onboarding() {
@@ -77,6 +78,7 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space.lg) }}>
+      <Backdrop />
       {step > 0 ? (
         <View style={st.progress}>
           <Press onPress={() => setStep(step - 1)} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}>
@@ -94,15 +96,22 @@ export default function Onboarding() {
         {step === 0 ? (
           <>
             <View style={st.logo}>
-              <Icon name="school" size={40} color={color.onAccent} />
+              <GradientFill from={color.heroFrom} to={color.heroTo} />
+              <Icon name="school" size={40} color={color.onHero} />
             </View>
             <Text style={[type.display, { textAlign: 'center', marginTop: space.xl }]}>Study Planner</Text>
+            <View style={st.made}>
+              <View style={st.ribbon}>
+                <SAFlag width={22} />
+              </View>
+              <Text style={st.madeText}>Made for South African students</Text>
+            </View>
             <Text style={[type.muted, { textAlign: 'center', marginTop: space.sm, marginBottom: space.xxl }]}>Plan your semester, beat deadlines and study smarter.</Text>
             <View style={{ gap: space.md, marginBottom: space.x3 }}>
               {FEATURES.map((f) => (
                 <View key={f.text} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  <View style={st.featIcon}>
-                    <Icon name={f.icon} size={18} color={color.accentText} />
+                  <View style={[st.featIcon, { backgroundColor: f.tint + '26', borderColor: f.tint + '55' }]}>
+                    <Icon name={f.icon} size={18} color={f.tint} />
                   </View>
                   <Text style={[type.body, { flex: 1 }]}>{f.text}</Text>
                 </View>
@@ -180,8 +189,11 @@ export default function Onboarding() {
 const st = themed(() =>
   StyleSheet.create({
     body: { padding: space.xl, paddingTop: space.x3, flexGrow: 1 },
-    logo: { alignSelf: 'center', width: 84, height: 84, borderRadius: 26, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center', marginTop: space.x3 },
-    featIcon: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: color.accentDim, alignItems: 'center', justifyContent: 'center' },
+    logo: { alignSelf: 'center', width: 88, height: 88, borderRadius: 28, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginTop: space.x3, shadowColor: color.heroFrom, shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+    made: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: space.sm, marginTop: space.sm, paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line },
+    ribbon: { borderRadius: 2, overflow: 'hidden' },
+    madeText: { fontFamily: font.bodyBold, fontSize: size.small, color: color.muted },
+    featIcon: { width: 38, height: 38, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
     progress: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md },
     seg: { flex: 1, height: 4, borderRadius: 2 },
     footer: { paddingHorizontal: space.xl, gap: space.sm },

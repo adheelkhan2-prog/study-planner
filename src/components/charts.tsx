@@ -1,7 +1,7 @@
 // Small charts drawn with react-native-svg: bars, a progress ring and a 4-week activity grid.
 import React from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { color, font, type } from '../theme';
 
 export function Bars({ data, height = 140, goal, unit = '' }: { data: { label: string; value: number; color?: string }[]; height?: number; goal?: number; unit?: string }) {
@@ -14,13 +14,19 @@ export function Bars({ data, height = 140, goal, unit = '' }: { data: { label: s
   return (
     <View accessibilityRole="image" accessibilityLabel={data.map((d) => `${d.label} ${d.value}${unit}`).join(', ')}>
       <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
+        <Defs>
+          <LinearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color.accent2} />
+            <Stop offset="1" stopColor={color.accent} />
+          </LinearGradient>
+        </Defs>
         <Line x1={0} x2={W} y1={base} y2={base} stroke={color.chartGrid} strokeWidth={1} />
         {goal ? <Line x1={0} x2={W} y1={y(goal)} y2={y(goal)} stroke={color.accentEdge} strokeWidth={1} strokeDasharray="4 4" /> : null}
         {data.map((d, i) => {
           const h = Math.max(d.value > 0 ? 3 : 0, base - y(d.value));
           return (
             <React.Fragment key={i}>
-              <Rect x={i * bw + bw * 0.2} y={base - h} width={bw * 0.6} height={h} rx={4} fill={d.color ?? color.accent} />
+              <Rect x={i * bw + bw * 0.2} y={base - h} width={bw * 0.6} height={h} rx={4} fill={d.color ?? 'url(#barGrad)'} />
               {d.value > 0 ? (
                 <SvgText x={i * bw + bw / 2} y={base - h - 4} fontSize={9} fill={color.subtle} textAnchor="middle" fontFamily={font.bodySemi}>
                   {`${Math.round(d.value * 10) / 10}`}
@@ -44,12 +50,18 @@ export function Ring({ value, size = 120, stroke = 12, label, sub, tint }: { val
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="progressbar" accessibilityLabel={`${label}${sub ? ` ${sub}` : ''}`}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Defs>
+          <LinearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={tint ?? color.accent} />
+            <Stop offset="1" stopColor={tint ? tint : color.accent2} stopOpacity={tint ? 0.75 : 1} />
+          </LinearGradient>
+        </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={color.surface3} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={tint ?? color.accent}
+          stroke="url(#ringGrad)"
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}

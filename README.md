@@ -21,7 +21,7 @@ PBDV301 / PBDE401 Project 2 (Durban University of Technology), Group 29 & 17.
 - **Timetable**: weekly classes (lecture, tutorial, practical) per subject, in a day list or a week grid with
   the AI's study blocks laid over it. Clash warnings.
 - **Tasks**: assignments and readings with due date and time, priority and time estimate, grouped into
-  Late / Today / Tomorrow / Next 7 days. Add them in plain words: *"ERD for DBMS301 fri 5pm !high 2h"*.
+  Late / Today / Tomorrow / Next 7 days. Add them in plain words: *"ERD for DBMS301 fri 17:00 !high 2h"*.
 - **Exams**: countdowns, a topic checklist, how ready you feel, weight, reminders 2 weeks to 30 minutes
   before, and your result afterwards.
 - **Exam reminders and notifications**: exams, deadlines, classes, planned study blocks and a daily summary
@@ -38,6 +38,9 @@ PBDV301 / PBDE401 Project 2 (Durban University of Technology), Group 29 & 17.
   and note tools that summarise, pull out key terms and make flashcards.
 - **Accounts (optional)**: sign in to the REST API to back up and sync devices; students and admins (admin
   console with users, roles and audit log). With an API key on the server, a language model adds coaching.
+- **Made for South Africa**: all SA public holidays built in (classes skipped, the planner uses the free day),
+  24-hour times, day-month dates, 50% pass / 75% distinction, works offline through load-shedding, and SADAG and
+  Lifeline numbers in the assistant's support replies.
 - **Privacy**: works fully offline with no account; POPIA notice, consent at sign-up, export and delete all data.
   The sign-in token is kept in encrypted secure storage.
 

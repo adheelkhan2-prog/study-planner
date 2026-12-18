@@ -214,4 +214,4 @@ export interface User {
 }
 
 /** Subject colours (all readable with white text, distinct for colour-blind users in pairs). */
-export const SUBJECT_COLORS = ['#6C5CE7', '#00A3A3', '#E67E22', '#D63A6A', '#2E86DE', '#27AE60', '#B7950B', '#8E44AD', '#C0392B', '#16A085'];
+export const SUBJECT_COLORS = ['#6C5CE7', '#00A3A3', '#E67E22', '#D63A6A', '#2E86DE', '#007A4D', '#C98A00', '#8E44AD', '#DE3831', '#16A085'];

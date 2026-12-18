@@ -36,7 +36,7 @@ export function QuickAdd() {
           value={text}
           onChangeText={setText}
           onSubmitEditing={submit}
-          placeholder="Quick add: Essay for SENG301 fri 5pm !high 2h"
+          placeholder="Quick add: Essay for SENG301 fri 17:00 !high 2h"
           placeholderTextColor={color.subtle}
           style={s.input}
           returnKeyType="done"

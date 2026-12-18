@@ -27,7 +27,7 @@ export default function Account() {
     const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
     const [delPw, setDelPw] = useState('');
     if (!acc) return null;
-    const last = state.lastSync ? new Date(state.lastSync).toLocaleString() : 'never';
+    const last = state.lastSync ? new Date(state.lastSync).toLocaleString('en-ZA', { hour12: false }) : 'never';
 
     const change = async () => {
       const prob = passwordProblem(next);

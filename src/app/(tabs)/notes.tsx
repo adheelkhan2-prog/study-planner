@@ -1,6 +1,7 @@
 // Notes: search, filter by subject, pinned first. Each note opens in the editor, where the AI can
 // summarise it, pull out key terms and turn it into flashcards.
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { fmtDate, keyOf } from '../../../shared/dates';
@@ -47,7 +48,8 @@ export default function Notes() {
           {notes.map((n) => {
             const sub = d.subjectOf(n.subjectId);
             return (
-              <Press key={n.id} onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })} style={s.card} accessibilityRole="button" accessibilityLabel={`Note: ${n.title || 'Untitled'}`}>
+              <Press key={n.id} onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })} style={[s.card, sub && { borderColor: sub.color + '40' }]} accessibilityRole="button" accessibilityLabel={`Note: ${n.title || 'Untitled'}`}>
+                {sub ? <LinearGradient colors={[sub.color + '24', sub.color + '00']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   {sub ? <Dot c={sub.color} sz={8} /> : null}
                   <Text style={s.meta} numberOfLines={1}>
@@ -64,7 +66,7 @@ export default function Notes() {
                 {n.tags.length ? (
                   <View style={s.tags}>
                     {n.tags.slice(0, 3).map((t) => (
-                      <Text key={t} style={s.tag}>
+                      <Text key={t} style={[s.tag, sub && { backgroundColor: sub.color + '22' }]}>
                         #{t}
                       </Text>
                     ))}
@@ -91,9 +93,9 @@ const s = themed(() =>
     input: { flex: 1, color: color.text, fontFamily: font.body, fontSize: size.body, minHeight: 44 },
     chips: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
     grid: { gap: space.sm },
-    card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: color.line, gap: 6 },
+    card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: color.line, gap: 6, overflow: 'hidden' },
     meta: { flex: 1, fontFamily: font.bodySemi, fontSize: size.label, color: color.subtle },
     tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: 2 },
-    tag: { fontFamily: font.bodyBold, fontSize: size.label, color: color.accentText },
+    tag: { fontFamily: font.bodyBold, fontSize: size.label, color: color.text, backgroundColor: color.surface2, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   }),
 );
