@@ -84,6 +84,15 @@ EXPO_PUBLIC_DEMO=1 npx expo export --platform web
 node e2e/web-flows.js   # needs playwright: npm i --no-save playwright
 ```
 
+Full audits against a real API on an empty database (start it with
+`cd server && DB_FILE=/tmp/audit.db PORT=4000 npm start`):
+
+```bash
+npx expo export --platform web --output-dir dist-fresh
+DIST=dist-fresh node e2e/feature-audit.js   # 34 checks of every feature, from an empty phone
+node e2e/api-audit.mjs                      # about 100 API checks (use a new empty database)
+```
+
 Build an APK locally (needs the Android SDK and Java 17+):
 
 ```bash

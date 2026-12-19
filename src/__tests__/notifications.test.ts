@@ -36,4 +36,23 @@ describe('plannedReminders', () => {
     const dailies = plannedReminders({ ...emptyData() }, now).once.filter((o) => o.title === 'Your study day');
     expect(dailies).toHaveLength(6); // today's 07:30 has passed
   });
+  it('skips class reminders and class counts on South African public holidays', () => {
+    const wed = new Date(2026, 3, 22, 10, 0); // Wed 22 Apr 2026; Mon 27 Apr is Freedom Day
+    const d: Data = { ...emptyData(), classes: [{ id: 'c', subjectId: null, title: 'Lab', kind: 'practical', day: 0, start: '08:00', end: '10:00', location: 'S4', updatedAt: 0 }] };
+    const r = plannedReminders(d, wed);
+    expect(r.weekly).toHaveLength(0);
+    const labs = r.once.filter((o) => o.title === 'Lab in 10 min').map((o) => o.when.toString());
+    expect(labs).toEqual([new Date(2026, 4, 4, 7, 50).toString(), new Date(2026, 4, 11, 7, 50).toString()]); // not on 27 Apr
+    const freedom = r.once.find((o) => o.when.getDate() === 27 && o.when.getMonth() === 3);
+    expect(freedom?.title).toContain('Freedom Day');
+    expect(freedom?.body).toContain('no classes');
+    expect(freedom?.body).not.toMatch(/\d+ class/);
+  });
+  it('stays within 60 reminders in total, weekly ones included', () => {
+    const classes = Array.from({ length: 40 }, (_, i) => ({ id: `c${i}`, subjectId: null, title: `C${i}`, kind: 'lecture' as const, day: i % 5, start: '12:00', end: '13:00', location: '', updatedAt: 0 }));
+    const tasks = Array.from({ length: 80 }, (_, i) => ({ id: `t${i}`, title: `T${i}`, subjectId: null, due: '2026-05-06', dueTime: '17:00', priority: 'medium' as const, estMinutes: 30, done: false, doneAt: null, notes: '', createdAt: 0, updatedAt: 0 }));
+    const r = plannedReminders({ ...emptyData(), classes, tasks }, now);
+    expect(r.weekly.length).toBe(30);
+    expect(r.weekly.length + r.once.length).toBeLessThanOrEqual(60);
+  });
 });

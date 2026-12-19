@@ -1,7 +1,7 @@
 // Focus timer (Pomodoro). Time is counted from timestamps, so it stays right when the phone sleeps;
 // an alarm notification fires at the end even if the app is closed. When you stop, rate your focus
 // and the session is logged for progress tracking and the AI insights.
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -18,8 +18,27 @@ import { color, font, size, space, themed, type } from '../theme';
 
 type Phase = 'ready' | 'focus' | 'break' | 'rate';
 
+/**
+ * Keeps the screen on during a focus round. Turning it on is asynchronous (and can be refused, e.g. by
+ * a browser), so it is only turned off once it is on; stopping early or a refusal never throws.
+ */
 function KeepAwake() {
-  useKeepAwake();
+  useEffect(() => {
+    const tag = 'focus-timer';
+    let on = false;
+    let left = false;
+    const off = () => deactivateKeepAwake(tag).catch(() => {});
+    activateKeepAwakeAsync(tag)
+      .then(() => {
+        on = true;
+        if (left) void off();
+      })
+      .catch(() => {});
+    return () => {
+      left = true;
+      if (on) void off();
+    };
+  }, []);
   return null;
 }
 

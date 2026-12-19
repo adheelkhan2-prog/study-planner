@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import React, { useContext } from 'react';
+import React, { useContext, useId } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -49,21 +49,24 @@ export function Press({ style, children, tick = true, onPress, ...rest }: Pressa
 /** Soft violet and teal glow behind the top of every screen, so pages aren't a flat slab of colour. */
 export function Backdrop() {
   const o = Number(color.glowOpacity);
+  // Ids must be unique: on web a stacked screen would otherwise point at the hidden screen's gradient.
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const a = `glowA${uid}`, b = `glowB${uid}`;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height={460} viewBox="0 0 400 460" preserveAspectRatio="none">
         <Defs>
-          <RadialGradient id="glowA" cx="50%" cy="50%" r="50%">
+          <RadialGradient id={a} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor={color.glowA} stopOpacity={o} />
             <Stop offset="1" stopColor={color.glowA} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="glowB" cx="50%" cy="50%" r="50%">
+          <RadialGradient id={b} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor={color.glowB} stopOpacity={o * 0.7} />
             <Stop offset="1" stopColor={color.glowB} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={60} cy={20} rx={300} ry={230} fill="url(#glowA)" />
-        <Ellipse cx={380} cy={90} rx={220} ry={200} fill="url(#glowB)" />
+        <Ellipse cx={60} cy={20} rx={300} ry={230} fill={`url(#${a})`} />
+        <Ellipse cx={380} cy={90} rx={220} ry={200} fill={`url(#${b})`} />
       </Svg>
     </View>
   );

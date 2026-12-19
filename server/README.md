@@ -34,6 +34,7 @@ docker run -p 4000:4000 -e JWT_SECRET="$(openssl rand -hex 32)" -v sp-data:/app/
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `4000` | HTTP port |
+| `TZ` | `Africa/Johannesburg` | Time zone used for "today" in insights, the assistant and quick add |
 | `JWT_SECRET` | random per start | Token signing key, 32+ characters. **Required** with `NODE_ENV=production`. |
 | `DB_FILE` | `data/study-planner.db` | SQLite file (`:memory:` for tests) |
 | `CORS_ORIGINS` | any | Comma-separated browser origins allowed |

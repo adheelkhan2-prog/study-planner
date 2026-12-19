@@ -1,5 +1,5 @@
 // Small charts drawn with react-native-svg: bars, a progress ring and a 4-week activity grid.
-import React from 'react';
+import React, { useId } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { color, font, type } from '../theme';
@@ -11,11 +11,12 @@ export function Bars({ data, height = 140, goal, unit = '' }: { data: { label: s
   const top = 14;
   const base = height - 18;
   const y = (v: number) => base - (v / max) * (base - top);
+  const gid = `barGrad${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View accessibilityRole="image" accessibilityLabel={data.map((d) => `${d.label} ${d.value}${unit}`).join(', ')}>
       <Svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`}>
         <Defs>
-          <LinearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={color.accent2} />
             <Stop offset="1" stopColor={color.accent} />
           </LinearGradient>
@@ -26,7 +27,7 @@ export function Bars({ data, height = 140, goal, unit = '' }: { data: { label: s
           const h = Math.max(d.value > 0 ? 3 : 0, base - y(d.value));
           return (
             <React.Fragment key={i}>
-              <Rect x={i * bw + bw * 0.2} y={base - h} width={bw * 0.6} height={h} rx={4} fill={d.color ?? 'url(#barGrad)'} />
+              <Rect x={i * bw + bw * 0.2} y={base - h} width={bw * 0.6} height={h} rx={4} fill={d.color ?? `url(#${gid})`} />
               {d.value > 0 ? (
                 <SvgText x={i * bw + bw / 2} y={base - h - 4} fontSize={9} fill={color.subtle} textAnchor="middle" fontFamily={font.bodySemi}>
                   {`${Math.round(d.value * 10) / 10}`}
@@ -47,11 +48,12 @@ export function Ring({ value, size = 120, stroke = 12, label, sub, tint }: { val
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value || 0));
+  const gid = `ringGrad${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="progressbar" accessibilityLabel={`${label}${sub ? ` ${sub}` : ''}`}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Defs>
-          <LinearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={tint ?? color.accent} />
             <Stop offset="1" stopColor={tint ? tint : color.accent2} stopOpacity={tint ? 0.75 : 1} />
           </LinearGradient>
@@ -61,7 +63,7 @@ export function Ring({ value, size = 120, stroke = 12, label, sub, tint }: { val
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="url(#ringGrad)"
+          stroke={`url(#${gid})`}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}

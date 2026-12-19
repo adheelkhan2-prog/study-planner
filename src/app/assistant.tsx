@@ -10,7 +10,7 @@ import type { QuickAdd } from '../../shared/ai/nlp';
 import { fmtDate, fmtTime } from '../../shared/dates';
 import { uuid } from '../../shared/id';
 import { api } from '../api';
-import { Badge, Button, Chip, confirm, Header, IconButton, Press, Icon } from '../components/ui';
+import { Badge, Button, Chip, confirm, Header, IconButton, Press, Icon, Backdrop } from '../components/ui';
 import { haptic } from '../feedback';
 import { recordFromQuickAdd } from '../lib';
 import { type ChatMessage, useData, useStore } from '../store';
@@ -74,6 +74,7 @@ export default function Assistant() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top }}>
+      <Backdrop />
       <Header
         title="Study assistant"
         right={chat.length ? <IconButton name="trash-outline" label="Clear chat" onPress={() => confirm('Clear chat?', 'The conversation is deleted from this phone.', 'Clear', () => (update((s) => ({ ...s, chat: [] })), setPending(null)))} /> : undefined}

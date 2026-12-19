@@ -106,6 +106,36 @@ describe('summaries and flashcards', () => {
   it('makes cards from definitions', () => {
     const cards = flashcards(note);
     expect(cards.find((c) => c.q === 'What is 1NF?')?.a).toMatch(/atomic/);
-    expect(cards.some((c) => /Normalisation/.test(c.q))).toBe(true);
+    expect(cards.some((c) => /normalisation/i.test(c.q))).toBe(true);
+  });
+  it('words questions naturally and skips pronoun sentences', () => {
+    const qs = flashcards('The p-value is the probability of data at least this extreme. A primary key is a column that identifies each row. SQL is a language for querying databases. This is not a definition at all, really.').map((c) => c.q);
+    expect(qs).toContain('What is the p-value?');
+    expect(qs).toContain('What is a primary key?');
+    expect(qs).toContain('What is SQL?');
+    expect(qs.some((q) => /This/i.test(q))).toBe(false);
+  });
+  it('turns labels, steps, formulas and roles into sensible questions', () => {
+    const cards = flashcards([
+      'Steps: state hypotheses - choose alpha - conclude.',
+      'Hosts per subnet = 2^(host bits) - 2.',
+      'Step 1 - count subnets. Step 2 - borrow host bits.',
+      'Product Owner: owns the product backlog.',
+      'Developers: build a usable increment every sprint.',
+      'Sprint review: inspect the increment. Retrospective: improve how the team works.',
+      'Expo Router uses file-based routing: every file becomes a screen.',
+    ].join('\n'));
+    const qs = cards.map((c) => c.q);
+    expect(qs).toEqual(expect.arrayContaining([
+      'What are the steps?',
+      'How do you work out hosts per subnet?',
+      'What does the Product Owner do?',
+      'What do developers do?',
+      'What is Sprint review?',
+      'What is Retrospective?',
+      'What does "Expo Router uses file-based routing" mean?',
+    ]));
+    expect(cards.find((c) => c.q === 'What is Sprint review?')?.a).toBe('inspect the increment');
+    expect(qs.some((q) => /What is (Steps|Step 1)/.test(q))).toBe(false);
   });
 });

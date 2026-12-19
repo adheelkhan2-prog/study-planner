@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { addDays, fmtTime, parseKey, toMin, todayKey, weekdayOf } from '../shared/dates';
+import { publicHoliday } from '../shared/holidays';
 import type { Data } from '../shared/types';
 
 const CHANNEL = 'reminders';
@@ -72,22 +73,32 @@ export function plannedReminders(data: Data, now: Date = new Date()): { once: Pl
       const d = addDays(today, i);
       const due = data.tasks.filter((t) => !t.done && t.due === d).length;
       const blocks = data.plan.filter((b) => b.date === d && !b.done).length;
-      const classes = data.classes.filter((c) => c.day === weekdayOf(d) && c.kind !== 'study').length;
+      const holiday = publicHoliday(d);
+      const classes = holiday ? 0 : data.classes.filter((c) => c.day === weekdayOf(d) && c.kind !== 'study').length;
       const next = data.exams.filter((e) => e.score == null && e.date >= d).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
       const parts = [classes && `${classes} class${classes > 1 ? 'es' : ''}`, blocks && `${blocks} study block${blocks > 1 ? 's' : ''}`, due && `${due} due`].filter(Boolean);
       const examLine = next ? ` Next exam: ${next.title} in ${Math.round((parseKey(next.date).getTime() - parseKey(d).getTime()) / 86400000)} days.` : '';
-      once.push({ when: at(d, p.dailyTime), title: 'Your study day', body: (parts.length ? `Today: ${parts.join(', ')}.` : 'Nothing scheduled: a good day to get ahead.') + examLine });
+      const holidayLine = holiday ? `${holiday}: public holiday, no classes. ` : '';
+      once.push({ when: at(d, p.dailyTime), title: holiday ? `${holiday} 🇿🇦` : 'Your study day', body: holidayLine + (parts.length ? `Today: ${parts.join(', ')}.` : holiday ? 'A good day to catch up.' : 'Nothing scheduled: a good day to get ahead.') + examLine });
     }
-  const weekly = p.notify.classes
-    ? data.classes
-        .filter((c) => c.kind !== 'study')
-        .map((c) => {
-          const m = toMin(c.start) - 10;
-          return { weekday: ((c.day + 1) % 7) + 1, hour: Math.floor(m / 60), minute: m % 60, title: `${subject(c.subjectId)?.name ?? c.title} in 10 min`, body: `${c.kind}${c.location ? ` · ${c.location}` : ''}` };
-        })
-        .filter((w) => w.hour >= 0)
-    : [];
-  return { once: once.filter((o) => o.when.getTime() > now.getTime() + 30000).sort((a, b) => a.when.getTime() - b.when.getTime()).slice(0, 60), weekly: weekly.slice(0, 30) };
+  // Classes repeat weekly. A class whose next three weeks include a public holiday gets one-off
+  // reminders that skip the holiday instead (the schedule is rebuilt whenever the app opens or data
+  // changes, so it goes back to a weekly reminder after the holiday).
+  const weekly: { weekday: number; hour: number; minute: number; title: string; body: string }[] = [];
+  if (p.notify.classes)
+    for (const c of data.classes) {
+      const m = toMin(c.start) - 10;
+      if (c.kind === 'study' || m < 0) continue;
+      const title = `${subject(c.subjectId)?.name ?? c.title} in 10 min`;
+      const body = `${c.kind}${c.location ? ` · ${c.location}` : ''}`;
+      const next = [0, 1, 2].map((w) => addDays(today, ((c.day - weekdayOf(today) + 7) % 7) + w * 7));
+      if (next.some((d) => publicHoliday(d))) {
+        for (const d of next) if (!publicHoliday(d)) once.push({ when: at(d, c.start, 10), title, body });
+      } else weekly.push({ weekday: ((c.day + 1) % 7) + 1, hour: Math.floor(m / 60), minute: m % 60, title, body });
+    }
+  // iPhones keep at most 64 pending notifications: stay within 60 in total, weekly ones first.
+  const keepWeekly = weekly.slice(0, 30);
+  return { once: once.filter((o) => o.when.getTime() > now.getTime() + 30000).sort((a, b) => a.when.getTime() - b.when.getTime()).slice(0, 60 - keepWeekly.length), weekly: keepWeekly };
 }
 
 let running: Promise<void> | null = null;

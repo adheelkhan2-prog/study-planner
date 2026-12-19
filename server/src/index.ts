@@ -1,4 +1,7 @@
 // Starts the API: PORT (default 4000), DB_FILE (default ./data/study-planner.db).
+// "Today" for insights, the assistant and quick add follows South African time unless TZ is set
+// (cloud hosts run on UTC, two hours behind).
+process.env.TZ ||= 'Africa/Johannesburg';
 import os from 'node:os';
 import { createApp } from './app';
 import { jwtSecret } from './auth';

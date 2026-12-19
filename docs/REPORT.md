@@ -62,8 +62,8 @@ Out of scope: integration with the university LMS, group/shared timetables, push
 
 The app has 5 tabs (Today, Timetable, Tasks, Notes, Progress) and 20 further screens. All AI features run on
 the phone without a network connection; when signed in to a server that has a language-model key, the server
-adds written coaching on top. 108 automated tests (90 unit/component-level, 18 API integration) and 12
-end-to-end browser flows pass; GitHub Actions builds the APK and the web demo on every push.
+adds written coaching on top. 112 automated tests (94 unit/component-level, 18 API integration), 12
+end-to-end browser flows, a 34-check browser feature audit and a 103-check API audit pass; GitHub Actions builds the APK and the web demo on every push.
 
 ---
 
@@ -476,7 +476,9 @@ study-planner/
 │   ├── src/  app.ts, index.ts, db.ts (schema, transactions), repo.ts (data access), auth.ts,
 │   │         errors.ts, llm.ts, seed.ts, routes/{auth,data,ai,admin}.ts
 │   └── test/                 integration tests (supertest, in-memory DB)
-├── e2e/web-flows.js          end-to-end browser flows
+├── e2e/web-flows.js          end-to-end browser flows (demo build)
+├── e2e/feature-audit.js      full feature audit from an empty phone, with a real API
+├── e2e/api-audit.mjs         API audit against a running server
 ├── scripts/screenshots.js    screenshots for this guide
 ├── .github/workflows/        checks, android-apk, deploy-demo
 └── app.json, eas.json, plugins/, assets/
@@ -506,9 +508,11 @@ Notable pieces:
 
 | Level | Tool | What | Count | Result |
 | --- | --- | --- | --- | --- |
-| Unit | Jest (jest-expo) | AI engine, validation, dates, SA public holidays, store migration, model, reminders, backups, helpers | 90 | all pass |
+| Unit | Jest (jest-expo) | AI engine, validation, dates, SA public holidays, store migration, model, reminders (incl. public holidays), backups, helpers | 94 | all pass |
 | Integration | node:test + supertest | Every API route against an in-memory SQLite database: status codes, auth, roles, isolation, cascade | 18 | all pass |
-| End-to-end (UI) | Playwright, Chromium at phone size | 12 user flows in the built app | 12 | all pass, no console errors |
+| End-to-end (UI) | Playwright, Chromium at phone size | 12 user flows in the built demo app | 12 | all pass, no console errors |
+| Feature audit (UI + API) | Playwright + local API on an empty database | Every feature from an empty phone: onboarding, create/edit/delete for every record, validation, persistence across reloads, flashcards, marks, focus timer, planner, assistant, settings, backup and restore, register, sync (also after offline edits), admin, password change, sign out/in, delete account, delete all data, every route by direct link | 34 | all pass, no console errors or failed requests |
+| API audit | Node fetch against a running server | Validation, sanitising, ownership isolation (404), conflicts (409), roles (403), disable/enable, cascades, AI endpoints, import/export, rate limit (429) | 103 | all pass |
 | Static | TypeScript strict, ESLint (expo config) | whole code base | – | 0 errors |
 | Device | Android APK from CI on an emulator / phone | install, notifications, secure storage, date pickers, sync over LAN | manual checklist 5.4 | |
 
@@ -569,6 +573,13 @@ All automated checks run in GitHub Actions on every push (**Checks** workflow).
 | B8 | Store wrote a ref during render | lint | ref updated in an effect |
 | B9 | Exam list included already-marked exams in scheduling | unit test | scheduler skips exams with a score or in the past |
 | B10 | Inputs in the account screen lost focus while syncing | code review | sub-forms moved to module-level components |
+| B11 | Focus timer: stopping within a moment of starting raised "wake lock has not activated yet" on the web | feature audit | keep-awake activated and released in a guarded effect |
+| B12 | Class reminders still fired on public holidays | code review, unit test | weeks with a holiday get one-off reminders that skip the holiday |
+| B13 | Daily summary counted classes on public holidays | unit test | summary names the holiday and says there are no classes |
+| B14 | Up to 90 notifications could be scheduled; iOS keeps only 64 | code review, unit test | total capped at 60, weekly reminders first |
+| B15 | Server worked out "today" in UTC, so between 00:00 and 02:00 SAST it used yesterday | code review | server runs in Africa/Johannesburg (`TZ`) |
+| B16 | Flashcards worded oddly ("What is The p-value?", "What is Steps?", two cards merged on one line) | screenshot review | article and capital handling; step lists, formulas, roles and several labels per line handled |
+| B17 | Background glow missing on screens opened on top of another (flashcards) and on the assistant | screenshot review | SVG gradient ids made unique per instance; backdrop added to the assistant |
 
 ### 5.4 Device test checklist (Android)
 

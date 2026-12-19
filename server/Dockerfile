@@ -10,7 +10,7 @@ COPY server/src ./server/src
 COPY server/tsconfig.json ./server/
 WORKDIR /app/server
 RUN mkdir -p data && chown node:node data
-ENV NODE_ENV=production PORT=4000 DB_FILE=data/study-planner.db
+ENV NODE_ENV=production PORT=4000 DB_FILE=data/study-planner.db TZ=Africa/Johannesburg
 EXPOSE 4000
 USER node
 CMD ["npx", "tsx", "--disable-warning=ExperimentalWarning", "src/index.ts"]
